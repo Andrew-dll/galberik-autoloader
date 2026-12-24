@@ -100,6 +100,10 @@ async function runRelapse() {
     await jailbreak();
     await post_jailbreak();
   }
+  if (window.LAUNCHER_PAYLOADS && window.LAUNCHER_PAYLOADS.length) {
+    await load_script('src/launcher.js');
+    await runLauncher();
+  }
 }
 
 main().catch((error) => report_error(error));

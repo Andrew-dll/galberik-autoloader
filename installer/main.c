@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "registry.h"
+#include "launcher.h"
 
 #define PORT 18182
 #define TITLE_ID "GLBK00001"
@@ -19,6 +20,7 @@
 #define SYS_DIR APP_DIR "/sce_sys"
 #define NOTIFY_DIR "/user/data/galberik"
 #define NOTIFY_ICON NOTIFY_DIR "/icon0.png"
+#define LAUNCHER_DIR NOTIFY_DIR "/launcher"
 
 int sceNetCtlInit(void);
 int sceAppInstUtilInitialize(void);
@@ -38,20 +40,26 @@ static const File *find_file(const char *path) {
   return NULL;
 }
 
-static int write_file(const char *path, const File *file) {
+static int write_file(const char *path, const void *data, unsigned int size) {
   FILE *out = fopen(path, "wb");
   if (!out) return -1;
-  int ok = fwrite(file->data, 1, file->size, out) == file->size;
+  int ok = fwrite(data, 1, size, out) == size;
   fclose(out);
   return ok ? 0 : -1;
 }
 
-static void write_icon(void) {
-  const File *icon = find_file("icon0.png");
-  if (!icon) return;
+static void write_userdata(void) {
   mkdir("/user/data", 0777);
   mkdir(NOTIFY_DIR, 0777);
-  write_file(NOTIFY_ICON, icon);
+  const File *icon = find_file("icon0.png");
+  if (icon) write_file(NOTIFY_ICON, icon->data, icon->size);
+  if (!LAUNCHER_PAYLOAD_COUNT) return;
+  mkdir(LAUNCHER_DIR, 0777);
+  for (unsigned i = 0; i < LAUNCHER_PAYLOAD_COUNT; i++) {
+    char path[256];
+    snprintf(path, sizeof(path), LAUNCHER_DIR "/%s", launch_payloads[i].name);
+    write_file(path, launch_payloads[i].data, launch_payloads[i].size);
+  }
 }
 
 static void notify(const char *message) {
@@ -102,7 +110,9 @@ static int install_app(void) {
   mkdir("/user/app", 0755);
   mkdir(APP_DIR, 0755);
   mkdir(SYS_DIR, 0755);
-  if (write_file(SYS_DIR "/param.json", param) || write_file(SYS_DIR "/icon0.png", icon)) return -1;
+  if (write_file(SYS_DIR "/param.json", param->data, param->size) ||
+      write_file(SYS_DIR "/icon0.png", icon->data, icon->size))
+    return -1;
   if (sceAppInstUtilInitialize()) return -1;
   int err = install_title("/user/app/");
   sceAppInstUtilTerminate();
@@ -182,7 +192,7 @@ int main(void) {
   int foreground_user = -1;
   if (sceUserServiceGetForegroundUser(&foreground_user) == 0 && foreground_user >= 0)
     notify_user = foreground_user;
-  write_icon();
+  write_userdata();
   notify("Galberik Autoloader started");
   sceNetCtlInit();
   int server = socket(AF_INET, SOCK_STREAM, 0);

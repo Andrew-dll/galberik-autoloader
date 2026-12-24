@@ -13,9 +13,9 @@
 </p>
 
 Offline homescreen launcher for [Galberik Userland 2.0](https://github.com/Andrew-dll/galberik-userland-2.0).
-The cached page is a clone of the userland page (same UI and scripts). On `13.60` it runs
-the chain through Relapse, jailbreak and starts `elfldr` only; on `14.00`-`14.42` it runs
-the WebKit userland chain.
+The cached page is based on the userland page (same UI and chain scripts). On `13.60` it runs
+the chain through Relapse, jailbreak, starts `elfldr` and then launches the payloads configured
+in `launcher/`. On `14.00`-`14.42` it runs the WebKit userland chain.
 
 ## Download
 
@@ -40,6 +40,24 @@ python tools/build.py
 
 Output: `build/installer.elf`.
 
+## Launcher payloads
+
+Put the ELF payloads in `launcher/` and pass them to the build in execution order:
+
+```sh
+python tools/build.py --elf1 -t 0 --elf2 -t 2 --elf3
+```
+
+- `--<name>` selects `launcher/<name>`. The order of the arguments is the execution order.
+- `-t <seconds>` is the wait after that payload before the next one. Use a non-negative integer; `0` runs the next payload immediately.
+- Without `-t`, the wait is 1 second.
+- The delay after the last payload is ignored.
+- Selected ELFs are embedded in `installer.elf` and written to `/user/data/galberik/launcher/<name>` on the console.
+- After the `13.60` chain starts `elfldr`, the cached app launches the payloads in order through `elfldr` on `127.0.0.1:9021`.
+- Without payload arguments the build behaves as before. On `14.00`-`14.42` there is no `elfldr`, so payloads are not launched.
+
+Example: `--elf1 -t 1 --elf2 -t 2 --elf3` runs `elf1`, waits 1 second, runs `elf2`, waits 2 seconds, then runs `elf3`.
+
 ## Install once
 
 ```sh
@@ -63,7 +81,9 @@ scripts/fakedns.py      fake DNS server
 certs/localhost.pem     self-signed TLS material
 assets/banner.png       Galberik Launcher banner
 assets/icon0.png        app icon and notification icon
-document/en/ps5/        cached page (clone of galberik-userland-2.0)
+launcher/               ELF payloads to embed and launch in order
+document/en/ps5/        cached page (based on galberik-userland-2.0)
+document/en/ps5/src/launcher.js  ordered payload launcher
 installer/main.c        installer ELF: HTTP server, AppCache install, homescreen app, notifications
 installer/index.html    installer page
 installer/param.json    homescreen app metadata
