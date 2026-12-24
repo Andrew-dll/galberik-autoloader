@@ -45,8 +45,10 @@ Output: `build/installer.elf`.
 Put the ELF payloads in `launcher/` and pass them to the build in execution order:
 
 ```sh
-python tools/build.py --elf1 -t 0 --elf2 -t 2 --elf3
+python tools/build.py --klogsrv.elf -t 0 --kstuff.elf -t 0
 ```
+
+`launcher/` contains `klogsrv.elf` (klogsrv v0.9 PS5) and `kstuff.elf` (kstuff-ng latest release). The published `installer.elf` release runs them in this order with a 0-second gap: `klogsrv` first, `kstuff` immediately after.
 
 - `--<name>` selects `launcher/<name>`. The order of the arguments is the execution order.
 - `-t <seconds>` is the wait after that payload before the next one. Use a non-negative integer; `0` runs the next payload immediately.
@@ -57,6 +59,7 @@ python tools/build.py --elf1 -t 0 --elf2 -t 2 --elf3
 - Without payload arguments the build behaves as before. On `14.00`-`14.42` there is no `elfldr`, so payloads are not launched.
 
 Example: `--elf1 -t 1 --elf2 -t 2 --elf3` runs `elf1`, waits 1 second, runs `elf2`, waits 2 seconds, then runs `elf3`.
+`--klogsrv.elf -t 0 --kstuff.elf -t 0` runs both back to back.
 
 ## Install once
 
