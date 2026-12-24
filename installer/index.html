@@ -1,0 +1,42 @@
+<!doctype html>
+<html manifest="/cache.appcache">
+<head>
+<meta charset="utf-8">
+<title>Galberik Launcher Installer</title>
+<style>
+html,body{height:100%;margin:0}
+#console{width:100%;height:100%;margin:0;padding:20px;font-size:12px;overflow:auto;box-sizing:border-box;font-family:'Lucida Console','Courier New','Menlo';background-color:#131416;color:#c1c2c5}
+</style>
+</head>
+<body>
+<pre id="console"></pre>
+<script>
+const out = document.getElementById('console');
+const log = (p, s) => { out.append(p + ' ' + s + '\n'); out.scrollTop = out.scrollHeight; };
+const cache = window.applicationCache;
+let installing = false;
+
+function install() {
+  if (installing) return;
+  installing = true;
+  log('[+]', 'Cache ready, installing app...');
+  fetch('/install').then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    log('[+]', 'Installed. Reboot and launch Galberik Launcher from the homescreen.');
+  }).catch(e => {
+    installing = false;
+    log('[-]', 'Install failed: ' + e.message);
+  });
+}
+
+cache.addEventListener('cached', install);
+cache.addEventListener('noupdate', install);
+cache.addEventListener('updateready', () => {
+  cache.swapCache();
+  install();
+});
+cache.addEventListener('error', () => log('[-]', 'Cache download failed'));
+log('[*]', 'Caching Galberik Launcher...');
+</script>
+</body>
+</html>
