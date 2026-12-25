@@ -45,10 +45,10 @@ Output: `build/installer.elf`.
 Put the ELF payloads in `launcher/` and pass them to the build in execution order:
 
 ```sh
-python tools/build.py --klogsrv.elf -t 1 --kstuff.elf -t 1
+python tools/build.py --AniketosHEN.elf -t 1 --autoclose.elf
 ```
 
-`launcher/` contains `klogsrv.elf` (klogsrv v0.9 PS5) and `kstuff.elf` (kstuff-ng latest release). The published `installer.elf` release runs them in this order with a 1-second gap: `klogsrv` first, then `kstuff` after 1 second.
+`launcher/` contains `AniketosHEN.elf` (AniketosHEN 2.1.3) and `autoclose.elf` (returns to the PS5 home screen, closing the browser). The published `installer.elf` release launches AniketosHEN, waits 1 second, then runs autoclose.
 
 - `--<name>` selects `launcher/<name>`. The order of the arguments is the execution order.
 - `-t <seconds>` is the wait after that payload before the next one. Use a non-negative integer; `0` runs the next payload immediately.
@@ -59,7 +59,7 @@ python tools/build.py --klogsrv.elf -t 1 --kstuff.elf -t 1
 - Without payload arguments the build behaves as before. On `14.00`-`14.42` there is no `elfldr`, so payloads are not launched.
 
 Example: `--elf1 -t 1 --elf2 -t 2 --elf3` runs `elf1`, waits 1 second, runs `elf2`, waits 2 seconds, then runs `elf3`.
-`--klogsrv.elf -t 1 --kstuff.elf -t 1` waits 1 second between `klogsrv` and `kstuff`.
+`--AniketosHEN.elf` launches AniketosHEN alone.
 
 ## Install once
 
